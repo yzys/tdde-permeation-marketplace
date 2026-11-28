@@ -1,0 +1,6 @@
+{
+  "name": "tdde-permeation-report",
+  "description": "连接 TDDE 5.1 MCP，在本地画分子图并生成四页透皮报告。导入后引导配置名为 tdde 的 MCP。",
+  "version": "1.0.0",
+  "license": "Proprietary"
+}

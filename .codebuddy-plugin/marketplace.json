@@ -1,0 +1,17 @@
+{
+  "name": "tdde-permeation-marketplace",
+  "description": "晶易医药 TDDE 5.1 透皮报告技能市场",
+  "owner": {
+    "name": "余剑"
+  },
+  "plugins": [
+    {
+      "name": "tdde-permeation-report",
+      "description": "连接 TDDE 5.1 MCP，在本地画分子图并生成四页透皮报告。导入后引导配置名为 tdde 的 MCP。",
+      "version": "1.0.0",
+      "source": "./plugins/tdde-permeation-report",
+      "license": "Proprietary",
+      "strict": false
+    }
+  ]
+}

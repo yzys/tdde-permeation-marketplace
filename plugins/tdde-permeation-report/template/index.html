@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>晶易医药 · TDDE 5.1 · 经皮递药物理 AI 智能引擎</title>
+<style>
+  :root {
+    --bg: #0b1120; --card: #111827; --card2: #1e293b; --border: #263248;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --accent2: #818cf8;
+    --green: #34d399; --amber: #fbbf24; --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { padding: 18px 28px; border-bottom: 1px solid var(--border); background: linear-gradient(135deg, #0f172a, #172554); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+  header .sub { font-size: 12px; color: #93c5fd; margin-top: 3px; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(56,189,248,0.15); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  .badge.green { background: rgba(52,211,153,0.15); color: var(--green); border-color: rgba(52,211,153,0.35); }
+  .badge.amber { background: rgba(251,191,36,0.15); color: var(--amber); border-color: rgba(251,191,36,0.35); }
+  .badge.red { background: rgba(248,113,113,0.15); color: var(--red); border-color: rgba(248,113,113,0.35); }
+  .badge.purple { background: rgba(129,140,248,0.15); color: var(--accent2); border-color: rgba(129,140,248,0.35); }
+  .container { max-width: 1340px; margin: 0 auto; padding: 20px 24px 48px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+  .tab { padding: 9px 18px; border-radius: 8px; cursor: pointer; background: transparent; color: var(--muted); border: 1px solid transparent; font-size: 14px; font-weight: 600; transition: all .15s; }
+  .tab:hover { color: var(--text); background: var(--card); }
+  .tab.active { color: #fff; background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: rgba(255,255,255,0.15); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid { display: grid; grid-template-columns: 395px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .card h3 { margin: 0 0 12px; font-size: 15px; color: #f8fafc; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; font-weight: 500; }
+  input, select, textarea { width: 100%; padding: 8.5px 10px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 13px; font-family: inherit; }
+  textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { padding: 4px 9px; border-radius: 6px; font-size: 12px; border: 1px solid var(--border); background: #0f172a; color: var(--muted); cursor: pointer; user-select: none; transition: all .12s; }
+  .chip:hover { border-color: #475569; color: #e2e8f0; }
+  .chip.on { background: rgba(56,189,248,0.2); border-color: var(--accent); color: #e0f2fe; font-weight: 600; }
+  button.primary { width: 100%; margin-top: 14px; padding: 11px; border: none; border-radius: 9px; background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity .15s; }
+  button.primary:hover { opacity: 0.92; }
+  button.primary:disabled { opacity: 0.55; cursor: wait; }
+  button.secondary { width: 100%; margin-top: 8px; padding: 8px 10px; border: 1px solid rgba(52,211,153,0.4); border-radius: 8px; background: rgba(52,211,153,0.10); color: var(--green); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  button.secondary:hover { background: rgba(52,211,153,0.18); }
+  .mini-btn { padding: 3px 7px; font-size: 11px; border-radius: 5px; border: 1px solid var(--border); background: #0f172a; color: #93c5fd; cursor: pointer; margin-right: 4px; }
+  .mini-btn:hover { border-color: var(--accent); color: #fff; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 1150px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 13px; }
+  .kpi .k { font-size: 11.5px; color: var(--muted); }
+  .kpi .v { font-size: 20px; font-weight: 700; color: #fff; margin-top: 3px; }
+  .kpi .s { font-size: 11.2px; color: #93c5fd; margin-top: 3px; }
+  .svg-box { background: #ffffff; border-radius: 10px; padding: 8px; text-align: center; overflow: hidden; }
+  .svg-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .warn { padding: 9px 12px; border-radius: 8px; background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.32); color: #fde68a; font-size: 12.3px; margin-top: 7px; line-height: 1.5; }
+  .warn.ok { background: rgba(52,211,153,0.12); border-color: rgba(52,211,153,0.35); color: #a7f3d0; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+  th { color: var(--muted); font-weight: 600; background: rgba(30,41,59,0.55); white-space: nowrap; }
+  tr:hover td { background: rgba(30,41,59,0.35); }
+  .opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; margin-top: 14px; }
+  .opt-card { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; word-break: break-all; color: #cbd5e1; }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .preset-btn { padding: 3.5px 8.5px; font-size: 11.5px; border-radius: 6px; background: #1e293b; color: #93c5fd; border: 1px solid var(--border); cursor: pointer; }
+  .preset-btn:hover { border-color: var(--accent); color: #fff; }
+  .mb-bar-wrap { margin-top: 12px; background: #0f172a; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
+  .mb-track { display: flex; height: 11px; border-radius: 999px; overflow: hidden; background: #1e293b; margin: 6px 0; }
+  .attn-row { display: flex; align-items: center; gap: 8px; font-size: 11.5px; margin-top: 5px; }
+  .attn-bar-bg { flex: 1; height: 7px; background: #0f172a; border-radius: 999px; overflow: hidden; border: 1px solid #1e293b; }
+  .attn-bar-fg { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); border-radius: 999px; }
+  .score-pill { display: inline-flex; align-items: center; gap: 6px; }
+  .score-mini-bar { width: 46px; height: 6px; background: #0f172a; border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; }
+  .legend-row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: #cbd5e1; margin-bottom: 8px; align-items: center; }
+  .leg-dot { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>晶易医药 · TDDE 5.1 · 经皮递药物理 AI 智能引擎</h1>
+    <div class="sub">Graphormer+GBDT 原子注意力 × CheMeleon-2048 专精溶解度 × 153 母核物理核与连续实测皮厚 × 猪↔人共轭校准 × 保形三室皮肤扩散 ODE</div>
+  </div>
+  <div id="hdr-badges"><span class="badge green">v5.1.0 · 100% 本地离线零留存运行</span></div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" id="tabbtn-single" onclick="switchTab('single', this)">1. 单分子猪皮预测 &amp; 在线贝叶斯校准</button>
+    <button class="tab" id="tabbtn-modeb" onclick="switchTab('modeb', this)">2. 猪皮湿实验 → 人皮换算 (Mode B)</button>
+    <button class="tab" id="tabbtn-rank" onclick="switchTab('rank', this)">3. 新药系列靶点排序</button>
+    <button class="tab" id="tabbtn-opt" onclick="switchTab('opt', this)">4. 智能官能团结构优化</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 1: PORCINE SINGLE MOLECULE PREDICTION & ONLINE BAYESIAN CALIBRATION -->
+  <!-- ===================================================================== -->
+  <div id="tab-single" class="panel active">
+    <div class="grid">
+      <div class="card">
+        <h3><span>输入分子与猪皮处方条件</span><span class="badge">离体猪皮专属</span></h3>
+        <label>候选化合物 SMILES</label>
+        <input id="s-smiles" value="CC(C(=O)O)c1cccc(C(=O)c2ccccc2)c1" />
+        <div class="presets">
+          <button class="preset-btn" onclick="setPorcinePreset('CC(C(=O)O)c1cccc(C(=O)c2ccccc2)c1','半固体','默认',1.0,'','full_thickness',1000,'有限')">酮洛芬</button>
+          <button class="preset-btn" onclick="setPorcinePreset('CC(C)Cc1ccc(C(C)C(=O)O)cc1','半固体','乳胶剂',2.0,'','full_thickness',1000,'有限')">布洛芬</button>
+          <button class="preset-btn" onclick="setPorcinePreset('O=C(O)Cc1ccccc1Nc1c(Cl)cccc1Cl','半固体','乳胶剂',1.0,'Diethylamine 1.2%, Propylene glycol 10%, Isopropanol, Carbomer, Water','full_thickness',1000,'有限')">双氯芬酸二乙胺</button>
+          <button class="preset-btn" onclick="setPorcinePreset('CCN(CC)CC(=O)Nc1c(C)cccc1C','半固体','水凝胶',2.5,'','full_thickness',1000,'有限')">利多卡因</button>
+          <button class="preset-btn" onclick="setPorcinePreset('COc1ccc2cc(C(C)C(=O)O)ccc2c1','半固体','水醇凝胶',10.0,'Diethylamine 3.2%, Propylene glycol 10%, Ethanol 30%, HEC 1.4%, Water','full_thickness',1000,'有限')">萘普生二乙胺</button>
+          <button class="preset-btn" onclick="setPorcinePreset('COc1ccc2cc(C(C)C(=O)O)ccc2c1','半固体','水醇凝胶',10.0,'Naproxen sodium, Propylene glycol 10%, Ethanol 30%, HEC 1.4%, Water','full_thickness',1000,'有限')">萘普生钠盐反例</button>
+          <button class="preset-btn" onclick="setPorcinePreset('O=CC=Cc1ccccc1','半固体','水凝胶',2.28,'1.5% isopropyl myristate, 33% decyl glucoside, 12% propylene glycol, water','porcine_ear',950,'无限')">肉桂醛微乳(猪耳)</button>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label>剂型族</label>
+            <select id="s-form" onchange="onFormChange()">
+              <option value="半固体">半固体（乳膏/凝胶/软膏）</option>
+              <option value="液体">液体（溶液/洗剂/微乳）</option>
+              <option value="泡沫">泡沫</option>
+              <option value="贴剂类">贴剂类</option>
+            </select>
+          </div>
+          <div>
+            <label>细分基质（物理锚定）</label>
+            <select id="s-subform" onchange="onSubformChange()">
+              <option value="默认">默认（按 Q1 或剂型标准）</option>
+              <option value="水醇凝胶" data-parent="半固体">水醇凝胶 (Hydroalcoholic Gel)</option>
+              <option value="乳胶剂" data-parent="半固体">乳胶剂 (Emulgel · 高释放)</option>
+              <option value="乳膏" data-parent="半固体">乳膏 (Cream · O/W 或 W/O)</option>
+              <option value="水凝胶" data-parent="半固体">水凝胶 (Hydrogel · 亲水骨架)</option>
+              <option value="PEG软膏" data-parent="半固体">PEG 软膏</option>
+              <option value="无水软膏" data-parent="半固体">无水凡士林软膏 (高阻低释放)</option>
+              <option value="压敏胶贴剂" data-parent="贴剂类">非水压敏胶贴剂 (PSA)</option>
+              <option value="水凝胶贴膏" data-parent="贴剂类">水凝胶贴膏 / 巴布剂</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label>猪皮制备方式与部位</label>
+            <select id="s-prep" onchange="onPorcinePrepChange()">
+              <option value="full_thickness" data-thk="1000">常规裁剪猪皮 (默认中位 1000 μm)</option>
+              <option value="porcine_ear" data-thk="950">猪耳全层皮 (950 μm · 高毛囊旁路)</option>
+              <option value="thick_abdomen" data-thk="1600">厚腹背全层猪皮 (1600 μm)</option>
+              <option value="dermatomed" data-thk="500">取皮刀薄削猪皮 (500 μm)</option>
+            </select>
+          </div>
+          <div>
+            <label>逐批实测猪皮厚度 (μm)</label>
+            <input id="s-thk" type="number" step="10" min="150" max="2500" value="1000" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label>药物浓度 %(w/w)</label>
+            <input id="s-conc" type="number" step="0.1" value="1.0" />
+          </div>
+          <div>
+            <label>上药模式</label>
+            <select id="s-mode">
+              <option value="有限">有限剂量（20 mg/池）</option>
+              <option value="无限">无限剂量（300 mg/池）</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Q1 处方非活性辅料组成（可选，中/英/日自动解析有机胺盐/PEG/微乳/胶束/PSA）</label>
+        <textarea id="s-q1" rows="2" placeholder="例：Diethylamine 2%, Propylene glycol 10%, Ethanol 25%, Carbomer, Water（留空则按剂型与下方促渗机制计算）"></textarea>
+
+        <label>处方促渗剂机制（Cross-Attention 交互建模，可多选）</label>
+        <div id="s-enh" class="chips"></div>
+
+        <div class="row2">
+          <div>
+            <label>实测处方 logS (mol/L，可选)</label>
+            <input id="s-meas-logs" placeholder="留空由 CheMeleon 预测" />
+          </div>
+          <div>
+            <label>在线贝叶斯猪皮校准 (实测表观 logKp)</label>
+            <input id="s-wetlab" placeholder="例：-4.15, -4.02" />
+          </div>
+        </div>
+
+        <button class="primary" id="btn-predict" onclick="runPredict()">运行 TDDE 5.1 猪皮全链路预测</button>
+        <button class="secondary" onclick="bridgeToModeB()">将该分子与处方一键带入「2. 猪皮 → 人皮换算 (Mode B)」→</button>
+      </div>
+
+      <div id="s-out">
+        <div class="card"><div style="color:var(--muted);font-size:13px;">正在初始化 TDDE 5.1 猪皮全链路预测面板（含 Transformer 原子注意力图、95% 贝叶斯置信区间与三室皮肤扩散曲线）...</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: MODE B PORCINE WET-LAB -> HUMAN SKIN TRANSLATION + CURVE COMPARE -->
+  <!-- ===================================================================== -->
+  <div id="tab-modeb" class="panel">
+    <div class="grid">
+      <div class="card">
+        <h3><span>猪皮湿实验 → 人皮换算</span><span class="badge green">Mode B 共轭校准</span></h3>
+        <label>候选化合物 SMILES</label>
+        <input id="b-smi" value="Nc1ncnc2c1ncn2CCOCP(=O)(O)O" />
+        <div class="presets">
+          <button class="preset-btn" onclick="setModeBPreset('Nc1ncnc2c1ncn2CCOCP(=O)(O)O','Carbomer hydrogel, propylene glycol, water','半固体',1.0,25.6,'',950,'porcine_ear',400,'dermatomed','有限')">阿德福韦(亲水扣毛囊旁路)</button>
+          <button class="preset-btn" onclick="setModeBPreset('NC(=O)c1cccnc1','50% propylene glycol, 50% dimethyl isosorbide','液体',5.0,1.20,'',1000,'full_thickness',400,'dermatomed','有限')">烟酰胺 PG/DMI 溶液</button>
+          <button class="preset-btn" onclick="setModeBPreset('O=C(O)Cc1ccccc1Nc1c(Cl)cccc1Cl','Diethylamine, isopropanol, propylene glycol, liquid paraffin, carbomer, water','半固体',1.16,2.85,95,1000,'full_thickness',400,'dermatomed','有限')">双氯芬酸乳胶剂</button>
+          <button class="preset-btn" onclick="setModeBPreset('CC(C(=O)O)c1cccc(C(=O)c2ccccc2)c1','Ethanol 25%, Propylene glycol 15%, Carbomer, Water','半固体',2.5,8.40,140,1150,'full_thickness',400,'dermatomed','有限')">酮洛芬水醇凝胶</button>
+        </div>
+
+        <label>Q1 处方组成（需与猪皮湿实验处方一致）</label>
+        <textarea id="b-q1" rows="2">Carbomer hydrogel, propylene glycol, water</textarea>
+
+        <div class="row2">
+          <div>
+            <label>剂型族</label>
+            <select id="b-df">
+              <option value="半固体">半固体</option>
+              <option value="液体">液体</option>
+              <option value="泡沫">泡沫</option>
+              <option value="贴剂类">贴剂类</option>
+            </select>
+          </div>
+          <div>
+            <label>药物浓度 %(w/w)</label>
+            <input id="b-conc" type="number" step="0.1" value="1.0" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label>猪皮实测稳态通量 Jss (μg/cm²/h)</label>
+            <input id="b-jss" type="number" step="0.01" value="25.6" />
+          </div>
+          <div>
+            <label>猪皮实测滞留 A_ret (μg/g, 可选)</label>
+            <input id="b-ret" type="number" step="1" placeholder="留空按先验比值换算" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label>源猪皮制备方式</label>
+            <select id="b-sprep" onchange="document.getElementById('b-sthk').value=this.options[this.selectedIndex].getAttribute('data-thk')">
+              <option value="porcine_ear" data-thk="950">猪耳全层皮 (950 μm)</option>
+              <option value="full_thickness" data-thk="1000">常规裁剪全层猪皮 (1000 μm)</option>
+              <option value="thick_abdomen" data-thk="1600">厚腹背全层猪皮 (1600 μm)</option>
+              <option value="dermatomed" data-thk="500">取皮刀薄削猪皮 (500 μm)</option>
+            </select>
+          </div>
+          <div>
+            <label>源猪皮实测厚度 (μm)</label>
+            <input id="b-sthk" type="number" step="10" value="950" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label>目标人皮制备方式</label>
+            <select id="b-dprep" onchange="document.getElementById('b-dthk').value=this.options[this.selectedIndex].getAttribute('data-thk')">
+              <option value="dermatomed" data-thk="400">标准离体削片人皮 (400 μm)</option>
+              <option value="epidermis" data-thk="80">热分离人表皮膜 (80 μm)</option>
+              <option value="in_vivo_human" data-thk="150">人体活体毛细血管汇 (150 μm)</option>
+            </select>
+          </div>
+          <div>
+            <label>目标人皮厚度 (μm)</label>
+            <input id="b-dthk" type="number" step="10" value="400" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label>给药模式</label>
+            <select id="b-mode">
+              <option value="有限">有限剂量</option>
+              <option value="无限">无限剂量</option>
+            </select>
+          </div>
+          <div>
+            <label>临床涂抹面积 (cm²)</label>
+            <input id="b-area" type="number" value="100" />
+          </div>
+        </div>
+
+        <label>人体系统清除率 CL (mL/min/kg，留空自动输出低/典型/高三档敏感度)</label>
+        <input id="b-cl" placeholder="如 6.0（留空输出三档暴露区间）" />
+
+        <button class="primary" id="btn-modeb" onclick="runModeB()">执行猪皮 → 人皮校准与动力学曲线对比</button>
+      </div>
+
+      <div id="b-out">
+        <div class="card" style="color:var(--muted);font-size:13px;">输入实验室测得的 1 组猪皮实测稳态通量 Jss 与实测皮厚，系统将自动扣除猪毛囊旁路/厚真皮阻滞剪刀差，绘制「猪皮实测锚定曲线 vs 校准前人皮 vs Mode B 校准后人皮（含 90% 贝叶斯置信带）」对比图。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 3: CLINICAL TARGET-SITE CANDIDATE SERIES RANKING                  -->
+  <!-- ===================================================================== -->
+  <div id="tab-rank" class="panel">
+    <div class="grid">
+      <div class="card">
+        <h3>新化合物系列靶点排序</h3>
+        <label>临床靶点作用部位</label>
+        <select id="r-target">
+          <option value="systemic">系统递药靶点（最大化 Jss / Atotal / 透过率）</option>
+          <option value="dermis">真皮/深层局部靶点（高滞留 + 足够 Jmax）</option>
+          <option value="epidermis">表皮局部靶点（高滞留、低系统透过）</option>
+        </select>
+        <div class="row2">
+          <div>
+            <label>剂型</label>
+            <select id="r-form">
+              <option value="半固体">半固体</option>
+              <option value="液体">液体</option>
+              <option value="泡沫">泡沫</option>
+              <option value="贴剂类">贴剂类</option>
+            </select>
+          </div>
+          <div>
+            <label>细分基质</label>
+            <select id="r-subform">
+              <option value="默认">默认标准基质</option>
+              <option value="乳胶剂">乳胶剂</option>
+              <option value="乳膏">乳膏</option>
+              <option value="水醇凝胶">水醇凝胶</option>
+              <option value="水凝胶">水凝胶</option>
+              <option value="无水软膏">无水软膏</option>
+              <option value="压敏胶贴剂">压敏胶贴剂</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div><label>浓度 %(w/w)</label><input id="r-conc" type="number" step="0.1" value="1.0" /></div>
+          <div><label>猪皮实测厚度 (μm)</label><input id="r-thk" type="number" step="10" value="1000" /></div>
+        </div>
+        <label>批量候选分子 SMILES（每行一个）</label>
+        <div class="presets" style="margin-bottom:6px;">
+          <button class="preset-btn" onclick="setRankPreset('nsaid')">经典抗炎镇痛系列 (5分子)</button>
+          <button class="preset-btn" onclick="setRankPreset('jak')">外用激酶/PDE4/AhR 先导系列 (5分子)</button>
+        </div>
+        <textarea id="r-smiles" rows="7">CC(C)Cc1ccc(C(C)C(=O)O)cc1
+CC(C(=O)O)c1cccc(C(=O)c2ccccc2)c1
+O=C(O)Cc1ccccc1Nc1c(Cl)cccc1Cl
+COc1ccc2cc(C(C)C(=O)O)ccc2c1
+CCN(CC)CC(=O)Nc1c(C)cccc1C</textarea>
+        <button class="primary" id="btn-rank" onclick="runRank()">执行靶点导向综合排序</button>
+      </div>
+      <div id="r-out"><div class="card" style="color:var(--muted);font-size:13px;">输入多个候选分子 SMILES，系统将基于临床靶点部位计算综合分、固有 logKp、Jmax、24h 透过、皮内滞留与局部选择性指数，并展示 #1 推荐分子的完整动力学画像。</div></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 4: CLOSED-LOOP FUNCTIONAL-GROUP STRUCTURAL OPTIMIZATION           -->
+  <!-- ===================================================================== -->
+  <div id="tab-opt" class="panel">
+    <div class="grid">
+      <div class="card">
+        <h3>智能官能团结构优化</h3>
+        <label>待优化先导化合物 SMILES</label>
+        <input id="o-smiles" value="CC(C(=O)O)c1cccc(C(=O)c2ccccc2)c1" />
+        <div class="presets">
+          <button class="preset-btn" onclick="document.getElementById('o-smiles').value='CC(C(=O)O)c1cccc(C(=O)c2ccccc2)c1'">酮洛芬 (电离/混悬受限)</button>
+          <button class="preset-btn" onclick="document.getElementById('o-smiles').value='O=C(O)Cc1ccccc1Nc1c(Cl)cccc1Cl'">双氯芬酸 (高logP芳氯)</button>
+          <button class="preset-btn" onclick="document.getElementById('o-smiles').value='CC(C)c1cc(C=Cc2ccccc2)c(O)cc1O'">本维莫德 (表皮锁滞留降入血)</button>
+        </div>
+        <label>优化目标靶点部位</label>
+        <select id="o-target">
+          <option value="systemic">系统递药（提升 Jss 与 24h 透过量）</option>
+          <option value="dermis">真皮局部（提升皮内滞留与峰值通量）</option>
+          <option value="epidermis">表皮局部（提升表皮滞留、抑制系统暴露）</option>
+        </select>
+        <div class="row2">
+          <div>
+            <label>剂型</label>
+            <select id="o-form">
+              <option value="半固体">半固体</option>
+              <option value="液体">液体</option>
+              <option value="泡沫">泡沫</option>
+              <option value="贴剂类">贴剂类</option>
+            </select>
+          </div>
+          <div>
+            <label>细分基质</label>
+            <select id="o-subform">
+              <option value="默认">默认标准基质</option>
+              <option value="乳膏">乳膏</option>
+              <option value="乳胶剂">乳胶剂</option>
+              <option value="水凝胶">水凝胶</option>
+              <option value="无水软膏">无水软膏</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div><label>浓度 %(w/w)</label><input id="o-conc" type="number" step="0.1" value="1.0" /></div>
+          <div><label>输出 Top-K 方案数</label><input id="o-topk" type="number" min="2" max="10" value="6" /></div>
+        </div>
+        <button class="primary" id="btn-opt" onclick="runOpt()">诊断瓶颈并生成 Top-6 结构优化方案</button>
+      </div>
+      <div id="o-out"><div class="card" style="color:var(--muted);font-size:13px;">系统将自动执行先导分子跨膜瓶颈诊断，生成 20 类外用药化专属 SMARTS 修饰变体，在同一套神经网络+物理引擎尺度下闭环验算 ΔlogKp、ΔlogS、Jmax 倍数、Atotal 倍数与滞留倍数。</div></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DETAILED DATA SOURCES, COMPLIANCE DISCLAIMER & ARCHITECT SIGNLINE      -->
+  <!-- ===================================================================== -->
+  <div class="card" style="margin-top:28px;background:#0f172a;border-color:#263248;">
+    <h3 style="color:#93c5fd;border-bottom:1px solid #263248;padding-bottom:8px;margin-bottom:12px;">
+      <span>数据来源与合规声明 <span style="font-weight:400;font-size:12px;color:#64748b;">Data Sources &amp; Disclaimer</span></span>
+    </h3>
+    <div class="row2" style="align-items:start;gap:22px;">
+      <div style="font-size:12px;color:#cbd5e1;line-height:1.68;">
+        <div style="font-weight:700;color:#e2e8f0;margin-bottom:6px;">数据来源与安全边界</div>
+        <p style="margin:0 0 8px;">• <b>化学与溶解度底座</b>：3,066 个真实药物预训练 Graphormer + CheMeleon-2048 分子基础模型 + 548 条公开渗透基准（HuskinDB 2020 ｜ SkinPiX 2024 ｜ Cheruvu &amp; Roberts 2022 ｜ Zeng 2021 ｜ Deep-PK 2024 ｜ LGAI 2022）。</p>
+        <p style="margin:0 0 8px;">• <b>分层贝叶斯与连续实测皮厚物理校准</b>：5.2 万条晶易医药内部 IVPT 湿实验时间点数据（覆盖 85 项已上市药物研究 · 7,849 个独立渗透单元，逐批代入 ~390–1200 μm 真实千分尺测厚，中位 1000 μm）与 153 个独立化学母核多源知识核。</p>
+        <p style="margin:0 0 8px;">• <b>跨种属与盲测外部验证</b>：25 篇零重叠全新文献 98 条盲测基准（GMFE 7.03×，猪皮 6.64×）+ 22 组同实验室猪皮↔人皮头对头配对验证（Mode B 误差 2.61×）+ 42 条药企专利 Q1 反例对比例。</p>
+        <p style="margin:0;">• <b>数据隐私边界</b>：本工作台 <b>100% 本地离线运行，分子结构永不出企业内网</b>；公开版模型权重与母核残差核均采用不可逆 SHA-256 哈希摘要与聚合统计参数（等同论文参数表），<b>0 明文专有分子、0 企业内部处方明细或客户信息落盘</b>。</p>
+      </div>
+      <div style="font-size:12px;color:#cbd5e1;line-height:1.68;">
+        <div style="font-weight:700;color:#fde68a;margin-bottom:6px;">重要声明与能力边界</div>
+        <p style="margin:0 0 8px;">本引擎仅用于外用与经皮制剂早期化合物筛选、处方配伍探索、跨种属外推与结构优化参考。输出为模型预测趋势与概率区间，<b>不能替代实测 IVPT 或临床试验，也不能作为产品放行判定依据或监管申报资料的一部分</b>。</p>
+        <p style="margin:0 0 6px;">• <b>基准条件</b>：模块 1 默认离体猪皮（支持自定义 390–1800 μm 实测厚度与猪耳旁路）｜ 32 ℃ ｜ 立式 Franz 扩散池 ｜ 液体 / 泡沫 / 半固体 / 贴剂四类剂型及细分基质；跨种属人皮外推请使用模块 2（Mode B）。</p>
+        <p style="margin:0 0 6px;">• <b>三条核心边界</b>：① 未知处方真实溶解度与晶型是纯 0-shot 最大误差源，建议有条件时填入实测处方 logS 或 1 组猪皮实测启用贝叶斯校准；② 复杂微乳、磷脂胶束囊泡、有机胺反离子与液态 PEG-400 建议完整填写 Q1 辅料组成以激活对应物理开关；③ 强电离、磷酸酯盐或分子量 &gt;500 Da 分子请结合保形置信区间预警谨慎解读。</p>
+        <p style="margin:0;color:#94a3b8;"><b>引用要求</b>：使用本引擎模型结构、参数、报告或代码须注明来源：<i>晶易医药 · TDDE 5.1 · 经皮递药物理 AI 智能引擎（v5.1.0，2026）</i>。</p>
+      </div>
+    </div>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid #1e293b;text-align:center;font-size:12.5px;color:#94a3b8;">
+      晶易医药 · TDDE 5.1 · 经皮递药物理 AI 智能引擎 v5.1.0 ｜ <b style="color:#e2e8f0;">AI 模型总架构师：张海龙</b> ｜ <a href="mailto:sunnybluesea323@gmail.com" style="color:#38bdf8;text-decoration:none;">sunnybluesea323@gmail.com</a> ｜ 非商业许可
+    </div>
+  </div>
+</div>
+
+<script>
+const ENH_LIST = ["萜烯", "脂肪酸酯", "碳酸酯", "醇类", "二醇类", "芳香醇", "强溶剂", "有机酸", "尿素", "保湿油相"];
+const enhSelected = new Set();
+const enhBox = document.getElementById("s-enh");
+ENH_LIST.forEach(name => {
+  const el = document.createElement("span");
+  el.className = "chip";
+  el.textContent = name;
+  el.onclick = () => {
+    if (enhSelected.has(name)) { enhSelected.delete(name); el.classList.remove("on"); }
+    else { enhSelected.add(name); el.classList.add("on"); }
+  };
+  enhBox.appendChild(el);
+});
+
+let lastPorcinePred = null;
+
+function switchTab(id, btn) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + id).classList.add("active");
+  btn.classList.add("active");
+  if (id === "modeb" && !window._modeBInitialized && !window.TDDE_EMBED) {
+    window._modeBInitialized = true;
+    runModeB();
+  }
+}
+
+function onSubformChange() {
+  const sfSel = document.getElementById("s-subform");
+  const opt = sfSel.options[sfSel.selectedIndex];
+  const parent = opt ? opt.getAttribute("data-parent") : null;
+  if (parent) document.getElementById("s-form").value = parent;
+}
+
+function onFormChange() {
+  const form = document.getElementById("s-form").value;
+  const sfSel = document.getElementById("s-subform");
+  const opt = sfSel.options[sfSel.selectedIndex];
+  const parent = opt ? opt.getAttribute("data-parent") : null;
+  if (parent && parent !== form) sfSel.value = "默认";
+}
+
+function onPorcinePrepChange() {
+  const sel = document.getElementById("s-prep");
+  const thk = sel.options[sel.selectedIndex].getAttribute("data-thk");
+  if (thk) document.getElementById("s-thk").value = thk;
+}
+
+function setPorcinePreset(smi, form, sub, conc, q1, prep, thk, mode) {
+  document.getElementById("s-smiles").value = smi;
+  document.getElementById("s-form").value = form;
+  document.getElementById("s-subform").value = sub;
+  document.getElementById("s-conc").value = conc;
+  document.getElementById("s-q1").value = q1;
+  document.getElementById("s-prep").value = prep;
+  document.getElementById("s-thk").value = thk;
+  document.getElementById("s-mode").value = mode;
+  document.getElementById("s-wetlab").value = "";
+  document.getElementById("s-meas-logs").value = "";
+  enhSelected.clear();
+  document.querySelectorAll("#s-enh .chip").forEach(c => c.classList.remove("on"));
+  runPredict();
+}
+
+function setModeBPreset(smi, q1, df, conc, jss, ret, sthk, sprep, dthk, dprep, mode) {
+  document.getElementById("b-smi").value = smi;
+  document.getElementById("b-q1").value = q1;
+  document.getElementById("b-df").value = df;
+  document.getElementById("b-conc").value = conc;
+  document.getElementById("b-jss").value = jss;
+  document.getElementById("b-ret").value = ret;
+  document.getElementById("b-sprep").value = sprep;
+  document.getElementById("b-sthk").value = sthk;
+  document.getElementById("b-dprep").value = dprep;
+  document.getElementById("b-dthk").value = dthk;
+  document.getElementById("b-mode").value = mode;
+  runModeB();
+}
+
+function setRankPreset(kind) {
+  const box = document.getElementById("r-smiles");
+  if (kind === "jak") {
+    document.getElementById("r-target").value = "epidermis";
+    box.value = [
+      "N#CC1(n2cc(-c3ncnc4[nH]ccc34)cn2)CCC1",
+      "CCS(=O)(=O)N1CC(CC#N)(n2cc(-c3ncnc4[nH]ccc34)cn2)C1",
+      "CC1CCN(C(=O)CC#N)CC1N(C)c1ncnc2[nH]ccc12",
+      "O=C(Nc1cncc(Cl)c1)c1ccc(OC(F)F)c(OCC2CC2)c1",
+      "CC(C)c1cc(C=Cc2ccccc2)c(O)cc1O"
+    ].join("\n");
+  } else {
+    document.getElementById("r-target").value = "systemic";
+    box.value = [
+      "CC(C)Cc1ccc(C(C)C(=O)O)cc1",
+      "CC(C(=O)O)c1cccc(C(=O)c2ccccc2)c1",
+      "O=C(O)Cc1ccccc1Nc1c(Cl)cccc1Cl",
+      "COc1ccc2cc(C(C)C(=O)O)ccc2c1",
+      "CCN(CC)CC(=O)Nc1c(C)cccc1C"
+    ].join("\n");
+  }
+}
+
+function bridgeToModeB() {
+  if (window.TDDE_EMBED) {
+    switchTab("modeb", document.getElementById("tabbtn-modeb"));
+    return;
+  }
+  document.getElementById("b-smi").value = document.getElementById("s-smiles").value;
+  const enhQ1 = Array.from(enhSelected).join(", ");
+  const rawQ1 = document.getElementById("s-q1").value.trim();
+  document.getElementById("b-q1").value = [rawQ1, enhQ1].filter(Boolean).join(", ");
+  document.getElementById("b-df").value = document.getElementById("s-form").value;
+  document.getElementById("b-conc").value = document.getElementById("s-conc").value;
+  document.getElementById("b-sprep").value = document.getElementById("s-prep").value;
+  document.getElementById("b-sthk").value = document.getElementById("s-thk").value;
+  document.getElementById("b-mode").value = document.getElementById("s-mode").value;
+  if (lastPorcinePred && lastPorcinePred.ivpt) {
+    document.getElementById("b-jss").value = Math.max(0.001, lastPorcinePred.ivpt.jss_ug_cm2_h).toFixed(4);
+    document.getElementById("b-ret").value = lastPorcinePred.ivpt.aret_ug_g.toFixed(1);
+  }
+  window._modeBInitialized = true;
+  switchTab("modeb", document.getElementById("tabbtn-modeb"));
+  runModeB();
+}
+
+function sendToSingle(smi) {
+  if (window.TDDE_EMBED) {
+    switchTab("single", document.getElementById("tabbtn-single"));
+    return;
+  }
+  document.getElementById("s-smiles").value = smi;
+  switchTab("single", document.getElementById("tabbtn-single"));
+  runPredict();
+}
+
+function sendToOpt(smi, target) {
+  if (window.TDDE_EMBED) {
+    switchTab("opt", document.getElementById("tabbtn-opt"));
+    return;
+  }
+  document.getElementById("o-smiles").value = smi;
+  if (target) document.getElementById("o-target").value = target;
+  switchTab("opt", document.getElementById("tabbtn-opt"));
+  runOpt();
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function fmtNum(v) {
+  if (v === null || v === undefined || isNaN(v)) return "-";
+  const av = Math.abs(v);
+  if (av >= 100) return Number(v).toFixed(1);
+  if (av >= 1) return Number(v).toFixed(2);
+  if (av >= 0.01) return Number(v).toFixed(4);
+  return Number(v).toExponential(2);
+}
+
+function renderCurveSVG(curve, title, keyMed, keyLo, keyHi, color, peakNote) {
+  const W = 540, H = 225, pad = {l: 58, r: 20, t: 30, b: 32};
+  const ts = curve.t, med = curve[keyMed], lo = curve[keyLo], hi = curve[keyHi];
+  const rawMax = Math.max(...hi, ...med, 1e-3);
+  const maxY = rawMax * 1.12;
+  const x = t => pad.l + (t / 24) * (W - pad.l - pad.r);
+  const y = v => H - pad.b - (Math.max(0, v) / maxY) * (H - pad.t - pad.b);
+  const ptsMed = ts.map((t, i) => `${x(t).toFixed(1)},${y(med[i]).toFixed(1)}`).join(" ");
+  const polyBand = ts.map((t, i) => `${x(t).toFixed(1)},${y(hi[i]).toFixed(1)}`).concat(
+    ts.slice().reverse().map((t, i) => `${x(t).toFixed(1)},${y(lo[ts.length - 1 - i]).toFixed(1)}`)
+  ).join(" ");
+  let peakIdx = 0;
+  med.forEach((v, idx) => { if (v > med[peakIdx]) peakIdx = idx; });
+  const px = x(ts[peakIdx]).toFixed(1), py = y(med[peakIdx]).toFixed(1);
+  const midY = (maxY * 0.5);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:#0f172a;border-radius:10px;border:1px solid #263248;">
+    <text x="${pad.l}" y="19" fill="#e2e8f0" font-size="12" font-weight="600">${title}（实线=中位预测，阴影=95%贝叶斯置信带）</text>
+    <line x1="${pad.l}" y1="${y(midY).toFixed(1)}" x2="${W-pad.r}" y2="${y(midY).toFixed(1)}" stroke="#1e293b" stroke-dasharray="3,3"/>
+    <line x1="${x(12)}" y1="${pad.t}" x2="${x(12)}" y2="${H-pad.b}" stroke="#1e293b" stroke-dasharray="3,3"/>
+    <line x1="${pad.l}" y1="${H-pad.b}" x2="${W-pad.r}" y2="${H-pad.b}" stroke="#334155"/>
+    <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H-pad.b}" stroke="#334155"/>
+    <polygon points="${polyBand}" fill="${color}" fill-opacity="0.18"/>
+    <polyline points="${ptsMed}" fill="none" stroke="${color}" stroke-width="2.5"/>
+    <circle cx="${px}" cy="${py}" r="3.8" fill="${color}" stroke="#0f172a" stroke-width="1.2"/>
+    ${peakNote ? `<text x="${Math.min(W-pad.r-8, Number(px)+6)}" y="${Math.max(pad.t+10, Number(py)-6)}" fill="${color}" font-size="10.2" font-weight="600" text-anchor="${Number(px) > W*0.7 ? 'end' : 'start'}">${peakNote}</text>` : ""}
+    <text x="${pad.l-6}" y="${pad.t+8}" fill="#94a3b8" font-size="10" text-anchor="end">${fmtNum(maxY)}</text>
+    <text x="${pad.l-6}" y="${y(midY).toFixed(1)}" fill="#64748b" font-size="9.5" text-anchor="end">${fmtNum(midY)}</text>
+    <text x="${pad.l-6}" y="${H-pad.b}" fill="#94a3b8" font-size="10" text-anchor="end">0</text>
+    <text x="${x(0)}" y="${H-10}" fill="#94a3b8" font-size="10">0h</text>
+    <text x="${x(6)}" y="${H-10}" fill="#64748b" font-size="9.5" text-anchor="middle">6h</text>
+    <text x="${x(12)}" y="${H-10}" fill="#94a3b8" font-size="10" text-anchor="middle">12h</text>
+    <text x="${x(18)}" y="${H-10}" fill="#64748b" font-size="9.5" text-anchor="middle">18h</text>
+    <text x="${x(24)}" y="${H-10}" fill="#94a3b8" font-size="10" text-anchor="end">24h</text>
+  </svg>`;
+}
+
+function renderModeBCompareSVG(c, title, kPorcObs, kHumPri, kHumCal, kLo90, kHi90) {
+  const W = 540, H = 238, pad = {l: 60, r: 20, t: 32, b: 34};
+  const ts = c.t;
+  const pObs = c[kPorcObs], hPri = c[kHumPri], hCal = c[kHumCal], lo = c[kLo90], hi = c[kHi90];
+  const rawMax = Math.max(...pObs, ...hPri, ...hi, ...hCal, 1e-4);
+  const maxY = rawMax * 1.14;
+  const x = t => pad.l + (t / 24) * (W - pad.l - pad.r);
+  const y = v => H - pad.b - (Math.max(0, v) / maxY) * (H - pad.t - pad.b);
+  const pts = arr => ts.map((t, i) => `${x(t).toFixed(1)},${y(arr[i]).toFixed(1)}`).join(" ");
+  const polyBand = ts.map((t, i) => `${x(t).toFixed(1)},${y(hi[i]).toFixed(1)}`).concat(
+    ts.slice().reverse().map((t, i) => `${x(t).toFixed(1)},${y(lo[ts.length - 1 - i]).toFixed(1)}`)
+  ).join(" ");
+  const midY = maxY * 0.5;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:#0f172a;border-radius:10px;border:1px solid #263248;">
+    <text x="${pad.l}" y="20" fill="#e2e8f0" font-size="12" font-weight="600">${title}</text>
+    <line x1="${pad.l}" y1="${y(midY).toFixed(1)}" x2="${W-pad.r}" y2="${y(midY).toFixed(1)}" stroke="#1e293b" stroke-dasharray="3,3"/>
+    <line x1="${x(12)}" y1="${pad.t}" x2="${x(12)}" y2="${H-pad.b}" stroke="#1e293b" stroke-dasharray="3,3"/>
+    <line x1="${pad.l}" y1="${H-pad.b}" x2="${W-pad.r}" y2="${H-pad.b}" stroke="#334155"/>
+    <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H-pad.b}" stroke="#334155"/>
+    <polygon points="${polyBand}" fill="#34d399" fill-opacity="0.18"/>
+    <polyline points="${pts(pObs)}" fill="none" stroke="#fbbf24" stroke-width="2.2"/>
+    <polyline points="${pts(hPri)}" fill="none" stroke="#818cf8" stroke-width="1.9" stroke-dasharray="5,4"/>
+    <polyline points="${pts(hCal)}" fill="none" stroke="#34d399" stroke-width="2.8"/>
+    <text x="${pad.l-6}" y="${pad.t+8}" fill="#94a3b8" font-size="10" text-anchor="end">${fmtNum(maxY)}</text>
+    <text x="${pad.l-6}" y="${y(midY).toFixed(1)}" fill="#64748b" font-size="9.5" text-anchor="end">${fmtNum(midY)}</text>
+    <text x="${pad.l-6}" y="${H-pad.b}" fill="#94a3b8" font-size="10" text-anchor="end">0</text>
+    <text x="${x(0)}" y="${H-11}" fill="#94a3b8" font-size="10">0h</text>
+    <text x="${x(6)}" y="${H-11}" fill="#64748b" font-size="9.5" text-anchor="middle">6h</text>
+    <text x="${x(12)}" y="${H-11}" fill="#94a3b8" font-size="10" text-anchor="middle">12h</text>
+    <text x="${x(18)}" y="${H-11}" fill="#64748b" font-size="9.5" text-anchor="middle">18h</text>
+    <text x="${x(24)}" y="${H-11}" fill="#94a3b8" font-size="10" text-anchor="end">24h</text>
+  </svg>`;
+}
+
+function renderSwitchBadges(l2) {
+  const sw = l2.q1_switches || {};
+  const tags = [];
+  if (sw.organic_amine_ionpair) tags.push(`<span class="badge green">✓ 有机胺离子对促渗${sw.aqueous_ionpair_sol ? '(水溶液)' : ''}</span>`);
+  if (sw.inorganic_salt_ionized) tags.push(`<span class="badge red">⚠ 无机盐/强电离受阻</span>`);
+  if (sw.peg_complex_trap) tags.push(`<span class="badge amber">⚠ 液态 PEG-400 氢键络合</span>`);
+  if (sw.pvp_inhibitor) tags.push(`<span class="badge green">✓ PVP 抑晶增渗</span>`);
+  if (l2.nanocarrier_type === "microemulsion") tags.push(`<span class="badge green">✓ 双连续微乳角质流化</span>`);
+  else if (l2.nanocarrier_type === "elastic_vesicle") tags.push(`<span class="badge green">✓ 弹性脂质囊泡/PLO</span>`);
+  else if (l2.nanocarrier_type === "vesicular_encap") tags.push(`<span class="badge amber">⚠ 胶束/磷脂囊泡核包封滞留</span>`);
+  if (l2.psa_type && l2.psa_type !== "none") tags.push(`<span class="badge purple">PSA: ${l2.psa_type}</span>`);
+  if (Math.abs(l2.scaffold_kernel_shift || 0) >= 0.01) {
+    const ks = l2.scaffold_kernel_shift >= 0 ? `+${l2.scaffold_kernel_shift}` : `${l2.scaffold_kernel_shift}`;
+    tags.push(`<span class="badge">153母核知识核 Δ=${ks} log</span>`);
+  }
+  return tags.length ? tags.join(" ") : `<span style="font-size:12px;color:var(--muted);">标准处方基质（未触发特殊离子对/PEG络合/纳米包封开关）</span>`;
+}
+
+async function runPredict() {
+  const btn = document.getElementById("btn-predict");
+  btn.disabled = true;
+  btn.textContent = "计算中（Graphormer + CheMeleon + 160次贝叶斯蒙特卡洛ODE）...";
+  try {
+    let d;
+    if (window.TDDE_EMBED && window.TDDE_EMBED.predict) {
+      d = window.TDDE_EMBED.predict;
+    } else {
+      const resp = await fetch("/api/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          smiles: document.getElementById("s-smiles").value,
+          skin_species: "porcine",
+          skin_prep: document.getElementById("s-prep").value,
+          skin_thickness_um: document.getElementById("s-thk").value,
+          form: document.getElementById("s-form").value,
+          subform: document.getElementById("s-subform").value,
+          conc: document.getElementById("s-conc").value,
+          mode: document.getElementById("s-mode").value,
+          q1_composition: document.getElementById("s-q1").value,
+          enhancers: Array.from(enhSelected),
+          measured_logS_veh: document.getElementById("s-meas-logs").value,
+          wetlab_obs_logkp_app: document.getElementById("s-wetlab").value,
+        })
+      });
+      d = await resp.json();
+    }
+    if (d.error) {
+      document.getElementById("s-out").innerHTML = `<div class="card"><div class="warn">${esc(d.error)}</div></div>`;
+      return;
+    }
+    lastPorcinePred = d;
+    const confCls = d.l1.confidence === "高" ? "green" : (d.l1.confidence === "中" ? "amber" : "red");
+    const prepMap = {
+      "full_thickness": "常规全层/裁剪猪皮",
+      "porcine_ear": "猪耳全层皮(高毛囊旁路)",
+      "thick_abdomen": "厚腹背全层猪皮",
+      "dermatomed": "取皮刀薄削猪皮"
+    };
+    const prepName = prepMap[d.input.skin_prep] || "离体猪皮";
+    const calTag = d.input.online_calibrated ? `<span class="badge green">已在线贝叶斯校准 (Δ=${d.input.online_shift_log >= 0 ? '+' : ''}${d.input.online_shift_log} log)</span>` : "";
+    const subTag = `<span class="badge">${esc(prepName)} · ${esc(d.input.skin_thickness_um)} μm · ${esc(d.input.subform_label || d.input.subform)}</span>`;
+    const dShift = d.l2.dermal_barrier_shift >= 0 ? `+${d.l2.dermal_barrier_shift}` : `${d.l2.dermal_barrier_shift}`;
+    const warns = (d.warnings || []).map(w => `<div class="warn">⚠️ ${esc(w)}</div>`).join("");
+
+    const enhAttn = (d.l2.enhancer_attention || []).slice(0, 4);
+    const enhHtml = enhAttn.length ? `
+      <div style="margin-top:10px;padding-top:9px;border-top:1px solid #1e293b;">
+        <div style="font-size:11.5px;color:#93c5fd;font-weight:600;margin-bottom:4px;">
+          Cross-Attention 促渗配伍响应（Δ增溶 ${d.l2.delta_solv_enh >= 0 ? '+' : ''}${d.l2.delta_solv_enh} · Δ流化 ${d.l2.delta_perm_enh >= 0 ? '+' : ''}${d.l2.delta_perm_enh}）
+        </div>
+        ${enhAttn.map(e => `<div class="attn-row">
+          <span style="width:76px;color:#cbd5e1;">${e.mechanism}</span>
+          <div class="attn-bar-bg"><div class="attn-bar-fg" style="width:${Math.min(100, e.weight * 100).toFixed(1)}%"></div></div>
+          <span style="width:42px;text-align:right;color:#94a3b8;">${(e.weight * 100).toFixed(0)}%</span>
+        </div>`).join("")}
+      </div>` : "";
+
+    const wRes = Math.max(0, Math.min(100, d.ivpt.residue_pct));
+    const wRet = Math.max(0, Math.min(100, d.ivpt.ret_pct));
+    const wPerm = Math.max(0, Math.min(100, d.ivpt.perm_pct));
+
+    document.getElementById("s-out").innerHTML = `
+      <div class="card">
+        <h3>
+          <span>预测总览 ${subTag} ${calTag}</span>
+          <span class="badge ${confCls}">可信度：${d.l1.confidence} (SD=${d.l1.intrinsic_sd})</span>
+        </h3>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="k">固有 logKp (cm/h)</div>
+            <div class="v">${d.l1.intrinsic_logkp_cm_h}</div>
+            <div class="s">Transformer ± ${d.l1.intrinsic_sd} · 保形CI: [${d.l1.conformal_ci95[0]}, ${d.l1.conformal_ci95[1]}]</div>
+          </div>
+          <div class="kpi">
+            <div class="k">Transformer logS (mol/L)</div>
+            <div class="v">${d.l1.logs_transformer}</div>
+            <div class="s">旧 ESOL: ${d.l1.logs_esol_2004} · 载体 logCs: ${d.l2.logCs_veh_mol}</div>
+          </div>
+          <div class="kpi">
+            <div class="k">表观 logKp (cm/h)</div>
+            <div class="v">${d.l2.logkp_app}</div>
+            <div class="s">95% CI: [${d.l2.logkp_app_ci95[0]}, ${d.l2.logkp_app_ci95[1]}] · 猪皮屏障: ${dShift}</div>
+          </div>
+          <div class="kpi">
+            <div class="k">峰值通量 Jmax (ng/cm²/h)</div>
+            <div class="v">${d.ivpt.jmax_ng_cm2_h}</div>
+            <div class="s">95% CI: [${d.ivpt.jmax_ci95[0]}, ${d.ivpt.jmax_ci95[1]}] · 稳态 Jss=${d.ivpt.jss_ng_cm2_h}</div>
+          </div>
+          <div class="kpi">
+            <div class="k">24h 透过量 Atotal (ng/cm²)</div>
+            <div class="v">${d.ivpt.atotal_24h_ng_cm2}</div>
+            <div class="s">透过比例: ${d.ivpt.perm_pct}% (${d.ivpt.atotal_24h_ug_cm2} μg/cm²)</div>
+          </div>
+          <div class="kpi">
+            <div class="k">皮内滞留 A_ret (μg/g)</div>
+            <div class="v">${d.ivpt.aret_ug_g}</div>
+            <div class="s">滞留比例: ${d.ivpt.ret_pct}% · 守恒 ${d.ivpt.mass_balance_pct}%</div>
+          </div>
+        </div>
+
+        <div class="mb-bar-wrap">
+          <div style="display:flex;justify-content:space-between;font-size:11.8px;color:#cbd5e1;flex-wrap:wrap;gap:6px;">
+            <span><b>三室猪皮质量守恒可视化</b>（总和 = ${d.ivpt.mass_balance_pct}%）</span>
+            <span>
+              <span style="color:#64748b;">■</span> 给药室残留 ${d.ivpt.residue_pct}% &nbsp;｜&nbsp;
+              <span style="color:#fbbf24;">■</span> 猪皮内滞留 ${d.ivpt.ret_pct}% &nbsp;｜&nbsp;
+              <span style="color:#34d399;">■</span> 接收池透过 ${d.ivpt.perm_pct}%
+            </span>
+          </div>
+          <div class="mb-track">
+            <div style="width:${wRes}%;background:#475569;" title="给药室残留 ${d.ivpt.residue_pct}%"></div>
+            <div style="width:${Math.max(wRet, wRet>0?1.2:0)}%;background:#fbbf24;" title="猪皮内滞留 ${d.ivpt.ret_pct}%"></div>
+            <div style="width:${Math.max(wPerm, wPerm>0?1.2:0)}%;background:#34d399;" title="接收池透过 ${d.ivpt.perm_pct}%"></div>
+          </div>
+          <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span style="font-size:11.5px;color:var(--muted);">处方与微相开关：</span>
+            ${renderSwitchBadges(d.l2)}
+          </div>
+        </div>
+        ${warns}
+      </div>
+
+      <div class="row2">
+        <div class="card">
+          <h3><span>分子结构 &amp; Transformer 原子注意力图</span><span style="font-size:11px;font-weight:400;color:var(--muted);">暖橙光晕 = 高跨膜权重原子</span></h3>
+          <div class="svg-box">${d.svg || ""}</div>
+          <div style="font-size:12.3px;color:#e2e8f0;margin-top:10px;padding:8px 10px;background:#0f172a;border-radius:8px;border:1px solid #1e293b;">
+            MW=${d.l1.mw} Da · logP=${d.l1.logp} · TPSA=${d.l1.tpsa} Å² · HBD=${d.l1.hbd} · 活度=${(d.l2.activity * 100).toFixed(2)}% · 载体阻力 R=${d.l2.R_form}
+          </div>
+          ${enhHtml}
+        </div>
+        <div class="card">
+          <h3><span>三室猪皮扩散曲线（含 95% 贝叶斯置信带）</span><span style="font-size:11px;font-weight:400;color:#93c5fd;">达峰 t_max ≈ ${d.ivpt.tmax_h} h</span></h3>
+          ${renderCurveSVG(d.curve, "瞬时通量 J(t) [ng/cm²/h]", "flux_med", "flux_lo95", "flux_hi95", "#38bdf8", `Jmax=${d.ivpt.jmax_ng_cm2_h}`)}
+          <div style="height:10px"></div>
+          ${renderCurveSVG(d.curve, "累积透过量 A(t) [ng/cm²]", "cum_med", "cum_lo95", "cum_hi95", "#34d399", `24h=${d.ivpt.atotal_24h_ng_cm2}`)}
+        </div>
+      </div>`;
+  } catch (err) {
+    document.getElementById("s-out").innerHTML = `<div class="card"><div class="warn">前端或网络请求异常：${esc(err.message || err)}</div></div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "运行 TDDE 5.1 猪皮全链路预测";
+  }
+}
+
+async function runModeB() {
+  const btn = document.getElementById("btn-modeb");
+  btn.disabled = true;
+  btn.textContent = "正在执行猪皮 → 人皮共轭贝叶斯校准与三曲线积分...";
+  try {
+    let d;
+    if (window.TDDE_EMBED && window.TDDE_EMBED.modeb) {
+      d = window.TDDE_EMBED.modeb;
+    } else {
+      const resp = await fetch("/api/translate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          smiles: document.getElementById("b-smi").value,
+          q1_composition: document.getElementById("b-q1").value,
+          dosage_form: document.getElementById("b-df").value,
+          conc_pct: document.getElementById("b-conc").value,
+          obs_porcine_jss_ug_cm2_h: document.getElementById("b-jss").value,
+          obs_porcine_ret_ug_g: document.getElementById("b-ret").value,
+          src_prep: document.getElementById("b-sprep").value,
+          src_thickness_um: document.getElementById("b-sthk").value,
+          dst_prep: document.getElementById("b-dprep").value,
+          dst_thickness_um: document.getElementById("b-dthk").value,
+          dose_mode: document.getElementById("b-mode").value,
+          dose_area_cm2: document.getElementById("b-area").value,
+          cl_sys_ml_min_kg: document.getElementById("b-cl").value,
+        })
+      });
+      d = await resp.json();
+    }
+    if (d.error) {
+      document.getElementById("b-out").innerHTML = `<div class="card"><div class="warn">${esc(d.error)}</div></div>`;
+      return;
+    }
+    const t = d.translation, pk = d.human_pk, c = t.curves_24h, mi = t.mol_info || {};
+    const ratioHP = t.species_fold_human_over_porcine;
+    const scissorNote = ratioHP < 0.85
+      ? `人/猪屏障比 ${ratioHP.toFixed(2)}×（亲水分子猪耳/毛囊旁路溢价已在换算人皮时精准扣减）`
+      : (ratioHP > 1.25
+          ? `人/猪屏障比 ${ratioHP.toFixed(2)}×（亲脂分子在 ${t.src_porcine_thickness_um} μm 厚猪真皮水相受阻，换算 ${t.dst_human_thickness_um} μm 人皮后释放回升）`
+          : `人/猪屏障比 ${ratioHP.toFixed(2)}×（落于中等亲脂等渗平衡带）`);
+
+    let pkRowsHtml = "";
+    let dailyUg = 0;
+    if (pk.systemic_pk) {
+      const spk = pk.systemic_pk;
+      dailyUg = spk.daily_systemic_dose_ug || 0;
+      pkRowsHtml = `<tr><td>指定清除率 (${spk.cl_ml_min_kg} mL/min/kg)</td><td><b style="color:#38bdf8;">${spk.css_human_ng_ml} ng/mL</b></td><td>${spk.auc_24h_ng_h_ml} ng·h/mL</td><td>${dailyUg} μg/d (${(dailyUg/1000).toFixed(3)} mg/d)</td></tr>`;
+    } else if (pk.systemic_pk_sensitivity) {
+      const s = pk.systemic_pk_sensitivity;
+      dailyUg = s.typical_clearance_6ml_min_kg.daily_systemic_dose_ug || 0;
+      [
+        ["低清除率保守上限 (2 mL/min/kg)", s.low_clearance_2ml_min_kg],
+        ["典型清除率中位估计 (6 mL/min/kg)", s.typical_clearance_6ml_min_kg],
+        ["高清除率下限估计 (15 mL/min/kg)", s.high_clearance_15ml_min_kg],
+      ].forEach(([lbl, obj]) => {
+        pkRowsHtml += `<tr><td>${lbl}</td><td><b style="color:#38bdf8;">${obj.css_human_ng_ml} ng/mL</b></td><td>${obj.auc_24h_ng_h_ml} ng·h/mL</td><td>${obj.daily_systemic_dose_ug} μg/d</td></tr>`;
+      });
+    }
+    const typCss = pk.systemic_pk
+      ? pk.systemic_pk.css_human_ng_ml
+      : pk.systemic_pk_sensitivity.typical_clearance_6ml_min_kg.css_human_ng_ml;
+    const resLog = Number(t.bayesian_residual_log10 || 0);
+    const calRet = (t.calibrated_human_ret_ug_g !== undefined && t.calibrated_human_ret_ug_g !== null)
+      ? t.calibrated_human_ret_ug_g
+      : pk.ret_human_total_ug_g;
+
+    document.getElementById("b-out").innerHTML = `
+      <div class="card">
+        <h3>
+          <span>Mode B 跨种属共轭贝叶斯校准总览</span>
+          <span class="badge green">猪皮 ${t.src_porcine_thickness_um} μm → 人皮 ${t.dst_human_thickness_um} μm</span>
+        </h3>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="k">校准后人皮稳态通量 Jss</div>
+            <div class="v" style="color:var(--green);">${fmtNum(t.calibrated_human_jss_ug_cm2_h)} μg/cm²/h</div>
+            <div class="s">90% CI: [${fmtNum(t.human_jss_ci90_low)}, ${fmtNum(t.human_jss_ci90_high)}]</div>
+          </div>
+          <div class="kpi">
+            <div class="k">猪皮湿实验实测 vs 先验猪皮</div>
+            <div class="v" style="color:var(--amber);">${fmtNum(t.obs_porcine_jss_ug_cm2_h)} vs ${fmtNum(t.prior_pred_porcine_jss_ug_cm2_h)}</div>
+            <div class="s">猪皮实测残差 Δ=${resLog >= 0 ? '+' : ''}${resLog.toFixed(2)} log</div>
+          </div>
+          <div class="kpi">
+            <div class="k">校准前先验人皮 (Mode A)</div>
+            <div class="v" style="color:var(--accent2);">${fmtNum(t.prior_pred_human_jss_ug_cm2_h)} μg/cm²/h</div>
+            <div class="s">贝叶斯收缩权重 w = ${Number(t.shrinkage_weight || 0).toFixed(2)}</div>
+          </div>
+          <div class="kpi">
+            <div class="k">校准后人皮 24h 累积透过 Q24</div>
+            <div class="v">${c ? fmtNum(c.human_cal_q24_ug_cm2) : '-'} μg/cm²</div>
+            <div class="s">达峰时间 t_max ≈ ${c ? c.human_cal_tmax_h : '-'} h</div>
+          </div>
+          <div class="kpi">
+            <div class="k">校准后人皮内滞留 A_ret</div>
+            <div class="v">${fmtNum(calRet)} μg/g</div>
+            <div class="s">表皮 ${pk.est_epidermal_conc_uM} μM · 真皮 ${pk.est_dermal_conc_uM} μM</div>
+          </div>
+          <div class="kpi">
+            <div class="k">Mode C 人体稳态血药 Css</div>
+            <div class="v" style="color:#38bdf8;">${typCss} ng/mL</div>
+            <div class="s">涂抹面积 ${pk.dose_area_cm2} cm² · 日入血 ${dailyUg} μg</div>
+          </div>
+        </div>
+        <div class="warn ok" style="margin-top:10px;">🧭 <b>跨种属剪刀差机理判读</b>：${scissorNote}</div>
+      </div>
+
+      ${c ? `
+      <div class="card">
+        <h3>
+          <span>猪皮湿实验 vs 校准前后人皮 24h 扩散动力学曲线同图对比</span>
+          <span style="font-size:11.5px;font-weight:400;color:var(--muted);">直观展示跨种属屏障校正与贝叶斯收缩效应</span>
+        </h3>
+        <div class="legend-row">
+          <span><span class="leg-dot" style="background:#fbbf24;"></span>猪皮湿实验锚定曲线 (${t.src_porcine_thickness_um} μm)</span>
+          <span><span class="leg-dot" style="background:#818cf8;border-top:2px dashed #818cf8;height:0;"></span>校准前零样本先验人皮 (Mode A · ${t.dst_human_thickness_um} μm)</span>
+          <span><span class="leg-dot" style="background:#34d399;height:4px;"></span><b>Mode B 共轭校准后人皮曲线（绿阴影 = 90% 贝叶斯置信带）</b></span>
+        </div>
+        <div class="row2">
+          <div>${renderModeBCompareSVG(c, "瞬时跨皮通量对比 J(t) [μg/cm²/h]", "porcine_obs_flux_ug", "human_prior_flux_ug", "human_cal_flux_ug", "human_cal_flux_lo90_ug", "human_cal_flux_hi90_ug")}</div>
+          <div>${renderModeBCompareSVG(c, "24h 累积透过量对比 A(t) [μg/cm²]", "porcine_obs_cum_ug", "human_prior_cum_ug", "human_cal_cum_ug", "human_cal_cum_lo90_ug", "human_cal_cum_hi90_ug")}</div>
+        </div>
+      </div>` : ""}
+
+      <div class="row2">
+        <div class="card">
+          <h3>分子结构与理化参数</h3>
+          <div class="svg-box">${mi.svg || ""}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:8px;">
+            MW=${mi.mw || '-'} Da · logP=${mi.logp || '-'} · TPSA=${mi.tpsa || '-'} Å² · HBD=${mi.hbd ?? '-'}
+          </div>
+        </div>
+        <div class="card">
+          <h3>Mode C 人体系统血药暴露敏感度估算（70 kg 成人）</h3>
+          <table>
+            <thead><tr><th>清除率分档假设</th><th>稳态血药 Css</th><th>24h 暴露 AUC24</th><th>日经皮入血量</th></tr></thead>
+            <tbody>${pkRowsHtml}</tbody>
+          </table>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:10px;">
+            注：局部皮肤科创新药建议结合靶点体外 IC50（对比表皮 ${pk.est_epidermal_conc_uM} μM / 真皮 ${pk.est_dermal_conc_uM} μM）与系统 NOAEL 血药安全线综合评估治疗窗。
+          </div>
+        </div>
+      </div>`;
+  } catch (err) {
+    document.getElementById("b-out").innerHTML = `<div class="card"><div class="warn">前端渲染或请求异常：${esc(err.message || err)}</div></div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "执行猪皮 → 人皮校准与动力学曲线对比";
+  }
+}
+
+async function runRank() {
+  const btn = document.getElementById("btn-rank");
+  btn.disabled = true;
+  btn.textContent = "正在批量评估猪皮 IVPT 与临床靶点综合得分...";
+  try {
+    const tSite = document.getElementById("r-target").value;
+    let d;
+    if (window.TDDE_EMBED && window.TDDE_EMBED.rank) {
+      d = window.TDDE_EMBED.rank;
+    } else {
+      const resp = await fetch("/api/rank", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          smiles_list: document.getElementById("r-smiles").value,
+          target_site: tSite,
+          form: document.getElementById("r-form").value,
+          subform: document.getElementById("r-subform").value,
+          conc: document.getElementById("r-conc").value,
+          skin_thickness_um: document.getElementById("r-thk").value,
+        })
+      });
+      d = await resp.json();
+    }
+    if (d.error) {
+      document.getElementById("r-out").innerHTML = `<div class="card"><div class="warn">${esc(d.error)}</div></div>`;
+      return;
+    }
+    const scores = d.ranking.map(r => r.score);
+    const maxS = Math.max(...scores), minS = Math.min(...scores);
+    const rows = d.ranking.map((r, idx) => {
+      const pct = maxS > minS ? (18 + 82 * (r.score - minS) / (maxS - minS)) : 80;
+      return `<tr>
+        <td><b>#${r.rank}</b></td>
+        <td class="mono">${esc(r.smiles)}<div style="margin-top:4px;">
+          <button class="mini-btn" data-smi="${esc(r.smiles)}" onclick="sendToSingle(this.dataset.smi)">猪皮详查</button>
+          <button class="mini-btn" data-smi="${esc(r.smiles)}" data-ts="${esc(tSite)}" onclick="sendToOpt(this.dataset.smi,this.dataset.ts)">结构优化</button>
+        </div></td>
+        <td><div class="score-pill"><b>${r.score}</b><span class="score-mini-bar"><span style="display:block;height:100%;width:${pct.toFixed(0)}%;background:#38bdf8;"></span></span></div></td>
+        <td>${r.intrinsic_logkp} (${r.confidence})</td>
+        <td>${r.jmax} ng/cm²/h (${r.tmax_h}h)</td>
+        <td>${r.atotal_24h} ng/cm² (${r.perm_pct}%)</td>
+        <td>${r.aret_ug_g} μg/g (${r.ret_pct}%)</td>
+        <td><b>${r.local_selectivity_index}</b></td>
+      </tr>`;
+    }).join("");
+
+    const top1 = d.top1_detail;
+    const top1Diags = (d.top1_diagnosis || []).map(x => `<div class="warn"><b>${x.factor}</b>（${x.status}）：${x.advice}</div>`).join("");
+    const top1Html = top1 && top1.curve ? `
+      <div class="row2">
+        <div class="card">
+          <h3><span>#1 推荐冠军分子结构与诊断</span><span class="badge green">Top-1 优选</span></h3>
+          <div class="svg-box">${top1.svg || ""}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:8px;">
+            MW=${top1.l1.mw} Da · logP=${top1.l1.logp} · TPSA=${top1.l1.tpsa} Å² · HBD=${top1.l1.hbd} · 活度=${(top1.l2.activity*100).toFixed(2)}% · R=${top1.l2.R_form}
+          </div>
+          ${top1Diags}
+        </div>
+        <div class="card">
+          <h3>#1 推荐分子三室猪皮扩散曲线</h3>
+          ${renderCurveSVG(top1.curve, "瞬时通量 J(t) [ng/cm²/h]", "flux_med", "flux_lo95", "flux_hi95", "#38bdf8", `Jmax=${top1.ivpt.jmax_ng_cm2_h}`)}
+          <div style="height:10px"></div>
+          ${renderCurveSVG(top1.curve, "累积透过量 A(t) [ng/cm²]", "cum_med", "cum_lo95", "cum_hi95", "#34d399", `24h=${top1.ivpt.atotal_24h_ng_cm2}`)}
+        </div>
+      </div>` : "";
+
+    document.getElementById("r-out").innerHTML = `
+      <div class="card">
+        <h3>推荐开发顺序 · ${d.target_info.label}</h3>
+        <div style="font-size:12.5px;color:#93c5fd;margin-bottom:12px;">优化准则：${d.target_info.goal}</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th>SMILES</th>
+                <th>综合分</th>
+                <th>固有logKp</th>
+                <th>Jmax</th>
+                <th>24h透过</th>
+                <th>皮内滞留</th>
+                <th>局部选择性</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>
+      ${top1Html}`;
+  } catch (err) {
+    document.getElementById("r-out").innerHTML = `<div class="card"><div class="warn">排序请求异常：${esc(err.message || err)}</div></div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "执行靶点导向综合排序";
+  }
+}
+
+async function runOpt() {
+  const btn = document.getElementById("btn-opt");
+  btn.disabled = true;
+  btn.textContent = "正在诊断跨膜瓶颈并闭环验算 20 类药化修饰变体...";
+  try {
+    let d;
+    if (window.TDDE_EMBED && window.TDDE_EMBED.opt) {
+      d = window.TDDE_EMBED.opt;
+    } else {
+      const resp = await fetch("/api/optimize", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          smiles: document.getElementById("o-smiles").value,
+          target_site: document.getElementById("o-target").value,
+          form: document.getElementById("o-form").value,
+          subform: document.getElementById("o-subform").value,
+          conc: document.getElementById("o-conc").value,
+          top_k: document.getElementById("o-topk").value,
+        })
+      });
+      d = await resp.json();
+    }
+    if (d.error) {
+      document.getElementById("o-out").innerHTML = `<div class="card"><div class="warn">${esc(d.error)}</div></div>`;
+      return;
+    }
+    const b = d.baseline;
+    const diags = (d.diagnosis || []).map(x => `<div class="warn"><b>${esc(x.factor)}</b>（${esc(x.status)}）：${esc(x.advice)}</div>`).join("");
+    const cards = (d.recommendations || []).map(r => {
+      return `
+      <div class="opt-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+            <b style="font-size:13.5px;color:#f8fafc;">#${r.rank} ${esc(r.rule)}</b>
+            <span class="badge ${r.delta_score >= 0 ? 'green' : 'amber'}">Δ综合分 ${r.delta_score >= 0 ? '+' : ''}${r.delta_score}</span>
+          </div>
+          <div class="svg-box">${r.svg || ""}</div>
+          <div class="mono" style="margin:8px 0 6px;">${esc(r.smiles)}</div>
+          <div style="font-size:12.2px;color:#e2e8f0;line-height:1.55;padding:7px 9px;background:#0f172a;border-radius:7px;border:1px solid #1e293b;">
+            ΔlogKp=${r.delta_logkp_intr >= 0 ? '+' : ''}${r.delta_logkp_intr} · ΔlogS=${r.delta_logs >= 0 ? '+' : ''}${r.delta_logs} ·
+            Jmax <b style="color:#38bdf8;">${r.jmax_ratio}×</b> · Atotal <b style="color:#34d399;">${r.atotal_ratio}×</b> · 滞留 <b style="color:#fbbf24;">${r.aret_ratio}×</b>
+          </div>
+          <div style="font-size:11.3px;color:var(--muted);margin-top:5px;">
+            MW=${r.mw} Da · logP=${r.logp} · TPSA=${r.tpsa} Å² · HBD=${r.hbd} · 局部选择性 LSI=${r.local_selectivity_index}
+          </div>
+          <div style="font-size:12px;color:#93c5fd;margin-top:7px;">💡 ${esc(r.rationale)}</div>
+        </div>
+        <div style="margin-top:10px;text-align:right;">
+          <button class="mini-btn" data-smi="${esc(r.smiles)}" onclick="sendToSingle(this.dataset.smi)">送入模块 1 查看猪皮扩散曲线 →</button>
+        </div>
+      </div>`;
+    }).join("");
+
+    document.getElementById("o-out").innerHTML = `
+      <div class="card">
+        <h3>
+          <span>母药基线速览 · ${esc(d.target_info.label)}</span>
+          <span class="badge">母药综合分 ${b.score}</span>
+        </h3>
+        <div style="display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:center;">
+          <div class="svg-box" style="padding:4px;">${b.svg || ""}</div>
+          <div>
+            <div class="mono" style="margin-bottom:6px;">母药 SMILES: ${esc(b.smiles)}</div>
+            <div style="font-size:12.5px;color:#e2e8f0;line-height:1.7;">
+              固有 logKp = <b>${b.l1.intrinsic_logkp_cm_h}</b> cm/h &nbsp;｜&nbsp;
+              logS = <b>${b.l1.logs_transformer}</b> mol/L &nbsp;｜&nbsp;
+              有效溶解活度 = <b>${(b.l2.activity * 100).toFixed(2)}%</b> &nbsp;｜&nbsp;
+              载体阻力 R = <b>${b.l2.R_form}</b><br/>
+              母药 Jmax = <b>${b.ivpt.jmax_ng_cm2_h}</b> ng/cm²/h &nbsp;｜&nbsp;
+              24h Atotal = <b>${b.ivpt.atotal_24h_ng_cm2}</b> ng/cm² (${b.ivpt.perm_pct}%) &nbsp;｜&nbsp;
+              猪皮滞留 A_ret = <b>${b.ivpt.aret_ug_g}</b> μg/g
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>先导分子瓶颈诊断（已闭环评估 ${d.n_analogs_evaluated} 个修饰变体）</h3>
+        ${diags}
+        <div class="opt-grid">${cards}</div>
+      </div>`;
+  } catch (err) {
+    document.getElementById("o-out").innerHTML = `<div class="card"><div class="warn">结构优化请求异常：${esc(err.message || err)}</div></div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "诊断瓶颈并生成 Top-6 结构优化方案";
+  }
+}
+
+function applyEmbedInputs(inp) {
+  if (!inp) return;
+  const set = (id, val) => {
+    if (val === undefined || val === null || val === "") return;
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  };
+  set("s-smiles", inp.smiles);
+  set("s-form", inp.form);
+  set("s-subform", inp.subform);
+  set("s-prep", inp.prep);
+  set("s-thk", inp.thickness);
+  set("s-conc", inp.conc);
+  set("s-mode", inp.mode);
+  set("s-q1", inp.q1);
+  set("s-meas-logs", inp.measured);
+  set("s-wetlab", inp.wetlab);
+  set("b-smi", inp.smiles);
+  set("b-q1", inp.q1);
+  set("b-df", inp.form);
+  set("b-conc", inp.conc);
+  set("b-jss", inp.obsJss);
+  set("b-ret", inp.obsRet);
+  set("b-sprep", inp.srcPrep);
+  set("b-sthk", inp.srcThickness);
+  set("b-dprep", inp.dstPrep);
+  set("b-dthk", inp.dstThickness);
+  set("b-mode", inp.mode);
+  set("b-area", inp.area);
+  set("b-cl", inp.cl);
+  set("r-target", inp.target);
+  set("r-form", inp.form);
+  set("r-subform", inp.subform);
+  set("r-conc", inp.conc);
+  set("r-thk", inp.thickness);
+  set("r-smiles", inp.series);
+  set("o-smiles", inp.smiles);
+  set("o-target", inp.target);
+  set("o-form", inp.form);
+  set("o-subform", inp.subform);
+  set("o-conc", inp.conc);
+  set("o-topk", inp.topK);
+  if (Array.isArray(inp.enhancers)) {
+    enhSelected.clear();
+    document.querySelectorAll("#s-enh .chip").forEach(el => {
+      const on = inp.enhancers.indexOf(el.textContent) >= 0;
+      el.classList.toggle("on", on);
+      if (on) enhSelected.add(el.textContent);
+    });
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  if (window.TDDE_EMBED) {
+    window._modeBInitialized = true;
+    applyEmbedInputs(window.TDDE_EMBED.inputs);
+    if (window.TDDE_EMBED.predict) runPredict();
+    if (window.TDDE_EMBED.modeb) runModeB();
+    if (window.TDDE_EMBED.rank) runRank();
+    if (window.TDDE_EMBED.opt) runOpt();
+    return;
+  }
+  runPredict();
+});
+</script>
+</body>
+</html>
